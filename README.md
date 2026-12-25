@@ -1,136 +1,67 @@
-# CollabWrite--Appwrite-HacktoberFest-Program-2024
+# CollabWrite
 
-## Project Overview
+A page two or more people write on at the same time. You see every letter as it's typed, with a name on each cursor, and nobody's words get lost.
 
-**CollabWrite** is a real-time collaborative document editor that allows multiple users to create, edit, and format text documents simultaneously. The platform is designed for remote teams and individuals who want a smooth and efficient way to work on documents together, without worrying about version conflicts.
+![Two people typing on one paper page](public/og.jpg)
 
-## Features
+I started this for the Appwrite Hacktoberfest programme in 2024. That version was a handful of files that never ran together. This is a full rebuild, and it no longer uses Appwrite.
 
-- Real-time collaboration for multiple users
-- Intuitive and user-friendly document editing
-- Version history for each document
-- User authentication and access control
-- Save and load documents from a database
-- Rich text formatting tools
+## What it does
 
-## Inspiration
+- **Write together.** Type in the same paragraph, even in the same word, and both edits stay.
+- **See who's here.** Everyone gets a name and an ink colour.
+- **Format the page.** Headings, lists, checklists, quotes, links, highlights and code.
+- **Keep versions.** Save one before a big change, look back at it, and return to it. The newer text is kept as a version too.
+- **Take it with you.** Download Markdown or a web page, or print it.
+- **Work offline.** Pages are saved in your browser as you type. When the line comes back, the changes join up.
 
-We were inspired by the challenges of remote work and the need for an open-source, real-time document editor that supports easy collaboration without worrying about conflicting changes. **CollabWrite** is built to provide a streamlined and intuitive experience for teams working across different locations.
+## Two ways to run it
 
-## Tech Stack
+**Without a server**, it's a static site. Pages live in your browser, and two windows of the same browser write together. This is good for trying it out.
 
-- **Frontend:** React, TypeScript, Tailwind CSS
-- **Backend:** Node.js, Express
-- **Database:** Appwrite (Database)
-- **Real-time collaboration:** WebSockets
-- **Authentication:** Appwrite Authentication
-- **Storage:** Appwrite Storage for document files and version history
+**With the server**, people on different computers write together. It's one small Node process that serves the site, passes edits along and keeps each page in a file.
 
-## Usage of Appwrite
+## Run it
 
-**CollabWrite** leverages Appwrite in several ways:
-
-- **Appwrite Database:** To store document metadata and content.
-- **Appwrite Authentication:** To handle user registration, login, and session management.
-- **Appwrite Realtime:** For enabling real-time collaboration between multiple users working on the same document.
-- **Appwrite Storage:** To store and retrieve documents, along with maintaining version history for each file.
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (v14.x or higher)
-- Appwrite account (You can create a free account [here](https://appwrite.io))
-- Git
-
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/<your-username>/collabwrite.git
-   ```
-
-2. Navigate to the `frontend` and `backend` directories to install dependencies:
-
-   ```bash
-   cd frontend
-   npm install
-   ```
-
-   ```bash
-   cd backend
-   npm install
-   ```
-
-3. Set up your Appwrite project:
-
-   - Create a new project in your Appwrite console.
-   - Set up authentication, database, and storage in Appwrite.
-   - Update the `.env` file in the backend with your Appwrite credentials and project details.
-
-4. Start the backend server:
-
-   ```bash
-   cd backend
-   npm start
-   ```
-
-5. Start the frontend development server:
-
-   ```bash
-   cd frontend
-   npm start
-   ```
-
-6. Open the application in your browser at `http://localhost:3000`.
-
-### API Endpoints
-
-- `GET /api/documents`: Fetch all documents.
-- `POST /api/documents`: Create a new document.
-- `PUT /api/documents/:id`: Update a document.
-- `DELETE /api/documents/:id`: Delete a document.
-
-## Project Structure
+You need Node 20 or newer.
 
 ```bash
-collabwrite/
-│
-├── backend/               # Backend logic
-│   ├── routes/            # API routes
-│   ├── controllers/       # Request handlers
-│   ├── models/            # Database schemas
-│   ├── server.js          # Entry point for backend server
-│   └── .env.example       # Example environment variables
-│
-├── frontend/              # React frontend
-│   ├── src/
-│   │   ├── components/    # React components
-│   │   ├── pages/         # Page components
-│   │   ├── utils/         # Utility functions
-│   │   ├── App.js         # Main app component
-│   │   └── index.js       # Entry point for frontend
-│   └── public/
-│
-├── README.md              # Project documentation
-└── .gitignore             # Files to ignore in Git
+npm install
+npm run build
+npm start          # http://localhost:3000, live for everyone who can reach it
 ```
 
-## Author
+For working on the code, `npm run dev` starts the browser-only version.
 
-- **https://github.com/SUPREME-AKASH-DEVELOPER**
-  
-## Future Enhancements
+| Setting | What it's for |
+| --- | --- |
+| `PORT` | Where the server listens. The default is 3000 |
+| `DATA_DIR` | Where pages are kept. The default is `./data` |
+| `ORIGINS` | Other sites allowed to connect, separated by commas |
+| `VITE_LIVE_URL` | Set while building if the site and the server live at different addresses, such as `wss://example.com/live` |
 
-- **Offline editing support**
-- **Voice/Video integration for collaboration**
-- **Code syntax highlighting for developers**
+## Good to know
 
-## Contributing
+- **The link is the key.** There are no accounts. Anyone with a page's link can read and change it. Links carry 80 random bits, so they can't be guessed, but only send them to people you trust.
+- **Names aren't checked.** Someone can call themselves anything.
+- **Pages aren't encrypted on the server.** Whoever runs it can read them.
+- A page can grow to about 5 MB and keeps its last 40 versions.
 
-We welcome contributions! If you'd like to contribute to CollabWrite
+## How it works
 
-## License
+Each page is a [Yjs](https://github.com/yjs/yjs) document, a kind of data that can be edited in two places and merged without conflicts. The editor is [Tiptap](https://tiptap.dev/).
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+| File | Job |
+| --- | --- |
+| `src/room.ts` | One open page: saving, other tabs, the server, versions |
+| `src/wire.ts` | The three messages tabs and the server send |
+| `src/store.ts` | Saves pages in the browser |
+| `src/markdown.ts` | Writes the Markdown |
+| `src/views/` | The desk and the page |
+| `server/` | The server |
+
+`npm test` runs 18 checks. They include two people typing in the same spot, the line dropping mid-sentence, the server restarting, and messages that make no sense.
+
+---
+
+Made by [Akash Lakhwan](https://akash-portfolio-ashy.vercel.app/)
